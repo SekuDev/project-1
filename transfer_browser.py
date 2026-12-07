@@ -1,0 +1,20 @@
+"""Regression for interrupted navigation. Isolated Chromium, mocked storage and synthetic touches."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+import re,json,os
+root=Path(__file__).resolve().parent.parent
+out=Path(os.environ.get('PITAKA_TEST_OUTPUT','/mnt/data/pitaka-previews'));out.mkdir(parents=True,exist_ok=True)
+def module(name,extra=''):
+ s=(root/name).read_text(); names=re.findall(r'export (?:async )?(?:const|function|class) (\w+)',s);s=re.sub(r'\bexport (?=(?:async )?(?:const|function|class) )','',s);s=re.sub(r'^import .*?;\s*', '',s,flags=re.M) if name=='engine.js' else s;return '(()=>{'+extra+s+'\nreturn {'+','.join(names)+'};})()'
+html=(root/'index.html').read_text();html=re.sub(r'<link[^>]+>','',html);html=re.sub(r'<script[^>]*>.*?</script>','',html);html=html.replace('</head>','<style>'+(root/'style.css').read_text()+(root/'signature.css').read_text()+'</style></head>');import base64
+icon='data:image/png;base64,'+base64.b64encode((root/'assets/icon-192.png').read_bytes()).decode();html=html.replace('./assets/icon-192.png',icon)
+app=(root/'app.js').read_text();app=app[app.index('\n')+1:].replace('./assets/icon-192.png',icon);js='const S='+module('studio.js')+';const P='+module('planning.js')+';const O='+module('opus.js')+';const E='+module('engine.js','const {validatePlan}=P;const {validateOpus}=O;')+';const DB={load:async()=>E.demo(),save:async(s)=>E.validate(s)};'+app
+with sync_playwright() as p:
+ b=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox']);page=b.new_page(viewport={'width':390,'height':844},device_scale_factor=1);errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.set_content(html);page.evaluate("document.querySelector('#landing').hidden=true;document.querySelector('#boot').hidden=false");page.evaluate('()=>{window.pitakaStarted=(async()=>{'+js+'})()}');page.wait_for_selector('#boot[hidden]',state='attached');
+ page.locator('#bottom [data-action="go:money"]').click();before=page.locator('#view').inner_text();page.locator('.demo-entry-link').click();page.wait_for_selector('#demo-transfer-form');page.screenshot(path=str(out/'Transfer-Entry.png'),full_page=True)
+ for name,value in [('sender','Alex Sample'),('recipient','Jamie Sample'),('account','000987654321'),('amount','2500.75'),('fee','15.00'),('note','Test design only')]:page.locator('#f-'+name).fill(value)
+ page.locator('#demo-transfer-form button[type=submit]').click();assert 'Jamie Sample' in page.locator('.demo-review').inner_text();assert '2,515.75' in page.locator('.demo-total').inner_text();assert '000987654321' not in page.locator('.demo-review').inner_text();page.screenshot(path=str(out/'Transfer-Review.png'),full_page=True)
+ page.locator('[data-action=demoTransferEdit]').click();assert page.locator('#f-recipient').input_value()=='Jamie Sample';page.locator('#demo-transfer-form button[type=submit]').click();page.locator('[data-action=demoTransferConfirm]').click();receipt=page.locator('.demo-receipt');assert 'NOT PROOF OF PAYMENT' in receipt.inner_text();assert 'NO ACTUAL TRANSACTION OCCURRED' in receipt.inner_text();assert 'Jamie Sample' in receipt.inner_text();assert '2,515.75' in receipt.inner_text();assert '000987654321' not in receipt.inner_text();assert page.locator('.demo-watermark').is_visible();page.screenshot(path=str(out/'Transfer-Receipt.png'),full_page=True)
+ for w in [320,390,768,1440]:
+  page.set_viewport_size({'width':w,'height':844});assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+2'),w
+ page.set_viewport_size({'width':390,'height':844});page.locator('#bottom [data-action="go:money"]').click();assert page.locator('#view').inner_text()==before,'ledger changed';page.locator('.demo-entry-link').click();assert page.locator('#f-recipient').input_value()=='Sam Demo';assert not errors,errors;print('PASS transfer entry, edit, review totals, masked digits, simulation receipt, unchanged ledger view, reset on exit, four responsive widths. Isolated Chromium with mocked storage.');b.close()

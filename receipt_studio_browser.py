@@ -1,0 +1,31 @@
+"""Regression for interrupted navigation. Isolated Chromium, mocked storage and synthetic touches."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+import re,json,os
+root=Path(__file__).resolve().parent.parent
+out=Path(os.environ.get('PITAKA_TEST_OUTPUT','/mnt/data/pitaka-previews'));out.mkdir(parents=True,exist_ok=True)
+def module(name,extra=''):
+ s=(root/name).read_text(); names=re.findall(r'export (?:async )?(?:const|function|class) (\w+)',s);s=re.sub(r'\bexport (?=(?:async )?(?:const|function|class) )','',s);s=re.sub(r'^import .*?;\s*', '',s,flags=re.M) if name=='engine.js' else s;return '(()=>{'+extra+s+'\nreturn {'+','.join(names)+'};})()'
+html=(root/'index.html').read_text();html=re.sub(r'<link[^>]+>','',html);html=re.sub(r'<script[^>]*>.*?</script>','',html);html=html.replace('</head>','<style>'+(root/'style.css').read_text()+(root/'signature.css').read_text()+'</style></head>');import base64
+icon='data:image/png;base64,'+base64.b64encode((root/'assets/icon-192.png').read_bytes()).decode();html=html.replace('./assets/icon-192.png',icon)
+app=(root/'app.js').read_text();app=app[app.index('\n')+1:].replace('./assets/icon-192.png',icon);js='const S='+module('studio.js')+';const P='+module('planning.js')+';const O='+module('opus.js')+';const E='+module('engine.js','const {validatePlan}=P;const {validateOpus}=O;')+';const DB={load:async()=>E.demo(),save:async(s)=>E.validate(s)};'+app
+with sync_playwright() as p:
+ b=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox']);page=b.new_page(viewport={'width':390,'height':844},device_scale_factor=1);errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.set_content(html);page.evaluate("document.querySelector('#landing').hidden=true;document.querySelector('#boot').hidden=false");page.evaluate('()=>{window.pitakaStarted=(async()=>{'+js+'})()}');page.wait_for_selector('#boot[hidden]',state='attached');
+ page.locator('#bottom [data-action="go:money"]').click();before=page.locator('#view').inner_text();page.locator('.demo-entry-link').click();page.wait_for_selector('#demo-transfer-form');page.screenshot(path=str(out/'Transfer-Entry.png'),full_page=True)
+ for name,value in [('sender','Alex Sample'),('recipient','Jamie Sample'),('account','000987654321'),('amount','2500.75'),('fee','15.00'),('note','Test design only')]:page.locator('#f-'+name).fill(value)
+ page.locator('#demo-transfer-form button[type=submit]').click();assert 'Jamie Sample' in page.locator('.demo-review').inner_text();assert '2,515.75' in page.locator('.demo-total').inner_text();assert '000987654321' not in page.locator('.demo-review').inner_text();page.screenshot(path=str(out/'Transfer-Review.png'),full_page=True)
+ page.locator('[data-action=demoTransferEdit]').click();assert page.locator('#f-recipient').input_value()=='Jamie Sample';page.locator('#demo-transfer-form button[type=submit]').click();page.locator('[data-action=demoTransferConfirm]').click();receipt=page.locator('.demo-receipt');assert 'NOT PROOF OF PAYMENT' in receipt.inner_text();assert 'NO ACTUAL TRANSACTION OCCURRED' in receipt.inner_text();assert 'Jamie Sample' in receipt.inner_text();assert '2,515.75' in receipt.inner_text();assert '000987654321' not in receipt.inner_text();assert page.locator('.demo-watermark').is_visible();page.screenshot(path=str(out/'Transfer-Receipt.png'),full_page=True)
+ page.locator('.receipt-studio-launch').click();page.wait_for_selector('#receipt-style-preview');preview=page.locator('#receipt-style-preview');assert 'Jamie Sample' not in preview.inner_text();assert 'Jamie Example' in preview.inner_text();assert 'NOT PROOF OF PAYMENT' in preview.inner_text();assert 'Not issued' in preview.inner_text();assert page.locator('.rs-watermark').is_visible()
+ page.evaluate("window.studioPreviewNode=document.querySelector('#receipt-style-preview')")
+ page.locator('[data-receipt-preset=ocean]').click();assert page.locator('#rs-banner').input_value()=='#183c68'
+ page.locator('#rs-accent').fill('#9e6bdb');page.locator('#rs-banner').fill('#f8e0b2');assert '#9e6bdb' in preview.get_attribute('style');assert '--rs-banner-ink:#101418' in preview.get_attribute('style')
+ for key,value in [('surface','dark'),('shape','round'),('spacing','compact'),('type','classic'),('header','solid'),('symbol','tile')]:
+  page.locator(f'[data-action="demoStyleOption:{key}:{value}"]').click();assert preview.get_attribute('data-'+key)==value
+ assert page.evaluate("window.studioPreviewNode===document.querySelector('#receipt-style-preview')")
+ assert preview.locator('.rs-safety').count()==2;assert preview.locator('.rs-stamp').is_visible()
+ for w in [320,390,768,1440]:
+  page.set_viewport_size({'width':w,'height':844});assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+2'),w
+ page.set_viewport_size({'width':1440,'height':1300});page.evaluate('window.scrollTo(0,0)');page.screenshot(path=str(out/'Receipt-Studio-Custom.png'),full_page=True)
+ page.locator('[data-action=demoStyleReset]').click();assert page.locator('#rs-accent').input_value()=='#087451';assert preview.get_attribute('data-surface')=='light';assert preview.get_attribute('data-header')=='tinted';page.evaluate('window.scrollTo(0,0)');page.screenshot(path=str(out/'Receipt-Studio-Desktop.png'),full_page=True)
+ page.set_viewport_size({'width':390,'height':1100});page.locator('.rs-mobile-jump [data-action="demoStyleJump:preview"]').click();page.wait_for_timeout(150);preview.screenshot(path=str(out/'Receipt-Studio-Mobile.png'));assert preview.is_visible();page.set_viewport_size({'width':390,'height':844});page.locator('[data-action=demoReceiptBack]').click();assert page.locator('#f-recipient').input_value()=='Jamie Sample'
+ page.locator('#bottom [data-action="go:money"]').click();assert page.locator('#view').inner_text()==before,'ledger changed';page.locator('.demo-entry-link').click();assert page.locator('#f-recipient').input_value()=='Sam Demo';assert not errors,errors;print('PASS existing transfer flow, fixed fictional design fixture, palette and custom colors, six layout controls, stable DOM, persistent demo markings, reset, mobile shortcuts, four responsive widths, unchanged ledger and no page errors. Isolated Chromium with mocked storage.');b.close()

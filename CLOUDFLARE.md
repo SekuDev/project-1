@@ -1,0 +1,2 @@
+# Project #1 migration
+Upload the contents of this folder to the root of SekuDev/project-1. Cloudflare Workers build: npm run build; deploy: npx wrangler deploy; root: /. The build copies only runtime assets into dist. Existing Netlify deployment remains unchanged. Export an encrypted backup on the old origin and import on the new origin; browser storage is origin-specific. No cloud authentication or synchronization is included yet. Keep real financial data and secrets out of GitHub. Test on a physical device before relying on the new deployment.

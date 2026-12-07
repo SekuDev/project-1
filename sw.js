@@ -1,0 +1,5 @@
+const CACHE='pitaka-v3.0.3';const FILES=['./','./index.html','./style.css','./signature.css','./studio.js','./opus.js','./landing.css','./landing.js','./assets/preview-home.webp','./assets/preview-studio.webp','./assets/preview-digital-twin.webp','./app.js','./engine.js','./planning.js','./storage.js','./manifest.webmanifest','./assets/icon-192.png','./assets/icon-512.png','./assets/maskable-512.png'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES))));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('pitaka-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener('message',e=>{if(e.data==='SKIP_WAITING')self.skipWaiting()});
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==self.location.origin)return; e.respondWith(caches.open(CACHE).then(async c=>{let hit=await c.match(e.request);if(hit)return hit;try{return await fetch(e.request)}catch(err){if(e.request.mode==='navigate')return c.match('./index.html');throw err}}))});

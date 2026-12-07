@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';import * as P from '../planning.js';import * as E from '../engine.js';
+let p={name:'Test',start:100000,income:10000,expense:5000,eventCost:20000,incomeChange:1000,expenseChange:2000,years:1,eventMonth:6,inflation:0,rate:0,volatility:0};
+let r=P.twin(p);assert.equal(r.baseline.end,160000);assert.equal(r.alternate.end,133000);assert.equal(r.alternate.rows[5].value,125000);assert.equal(r.alternate.rows[6].value,109000);console.log('PASS exact baseline and one-time event costs');
+let u=P.uncertainty(p);assert.equal(u.p10,r.alternate.end);assert.equal(u.p90,r.alternate.end);assert.equal(u.shortage,0);console.log('PASS zero volatility equals deterministic alternate');
+let q={...p,volatility:15};let a=P.uncertainty(q),b=P.uncertainty(q);assert.deepEqual(a,b);assert(a.p10<a.p50&&a.p50<a.p90);console.log('PASS reproducible, ordered uncertainty percentiles');
+let gap=P.twin({...p,start:0,income:0,expense:1000,incomeChange:0,expenseChange:0,eventCost:0,rate:10});assert.equal(gap.baseline.firstShort,1);assert.equal(gap.baseline.end,-12000);console.log('PASS negative funding gap receives no investment growth');
+assert(P.twin({...p,inflation:10}).baseline.end<r.baseline.end);console.log('PASS expense inflation reduces modeled cash');
+assert.throws(()=>P.twin({...p,eventMonth:13}));assert.throws(()=>P.twin({...p,expenseChange:-5001}));assert.throws(()=>P.twin({...p,volatility:NaN}));console.log('PASS rejects invalid event and uncertainty settings');
+let c=P.cashSchedule({start:10000,days:3,daily:1000,today:'2026-12-04',events:[{date:'2026-12-04',amount:-2000},{date:'2026-12-05',amount:-8000},{date:'2026-12-07',amount:7000}]});assert.deepEqual(c.rows.map(x=>x.value),[8000,-1000,-2000,4000]);assert.equal(c.firstShort,'2026-12-05');assert.equal(c.lowest,-2000);console.log('PASS dated cash schedule, shortfall, and recovery');
+let old=E.demo();delete old.twins;E.validate(old);assert.deepEqual(old.twins,[]);old.twins.push({...p,id:'x',workspace:'personal'});assert.equal(E.validate(old).twins.length,1);old.twins[0].years=100;assert.throws(()=>E.validate(old));console.log('PASS legacy data migration and backup plan validation');
+console.log('8 planning tests passed.');

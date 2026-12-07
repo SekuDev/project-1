@@ -1,0 +1,287 @@
+Pitaka Magnum Opus maintenance 3.0.1
+
+==== tests/backup.test.mjs
+PASS encrypted backup round trip
+PASS incorrect passphrase rejected
+PASS modified ciphertext rejected
+PASS malformed parameters and short password rejected
+PASS fresh salt and IV per export
+==== tests/core.test.mjs
+PASS Centavo parsing avoids floating point errors
+PASS Opening asset and debt balances
+PASS Transfer preserves net worth and flow
+PASS Income and expense use balanced ledger
+PASS Credit purchase and repayment
+PASS Reject same-account and cross-workspace transfers
+PASS Reject invalid and future transactions
+PASS Historic opening balance
+PASS Zero-rate growth with monthly deposits
+PASS Compound growth and inflation
+PASS Debt payoff and exact last installment
+PASS Debt model flags insufficient payment
+PASS True cost calculations
+PASS Forecast includes due and overdue bills
+PASS Reject corrupt backups and bad posting direction
+PASS Demo data is validated, balanced and includes history
+16 core tests passed.
+==== tests/landing.test.mjs
+PASS installation-context detection, platform selection, manifest identity, app gate entry point, offline asset list.
+==== tests/opus.test.mjs
+PASS legacy state default migration
+PASS calculator identifiers are distinct
+PASS 100 valid practice questions with distinct choices
+PASS stock movement does not alter ledger
+PASS stock cannot become negative
+PASS inventory valuation and reorder alert
+PASS invoice partial and final collection
+PASS invoice overpayment and zero rejected
+PASS cancelled record cannot receive collection
+PASS unsafe inventory valuation rejected
+PASS practice score persisted
+PASS invalid practice counts rejected
+PASS decision with workspace persists on backup round trip
+PASS unknown shortcuts rejected
+14 Magnum Opus checks passed.
+==== tests/planning.test.mjs
+PASS exact baseline and one-time event costs
+PASS zero volatility equals deterministic alternate
+PASS reproducible, ordered uncertainty percentiles
+PASS negative funding gap receives no investment growth
+PASS expense inflation reduces modeled cash
+PASS rejects invalid event and uncertainty settings
+PASS dated cash schedule, shortfall, and recovery
+PASS legacy data migration and backup plan validation
+8 planning tests passed.
+==== tests/recurring.test.mjs
+PASS Month-end anchor survives February
+PASS Weekly schedule crosses year boundary
+PASS Confirmed posting balances and advances due date
+PASS Cross-workspace and future postings rejected
+PASS Invalid account and duplicate rule rejected
+PASS Old backup migrates without changing ledger
+PASS Money map excludes transfers and balances net flow
+7 recurring and universe checks passed.
+==== tests/render.test.mjs
+PASS template home
+PASS template moneyPage
+PASS template transactions
+PASS template wealth
+PASS template budgets
+PASS template goals
+PASS template bills
+PASS template debts
+PASS template insights
+PASS template future
+PASS template academy
+PASS template more
+PASS template settings
+PASS template onboard
+PASS template digitalTwin
+PASS template cashPlanner
+PASS template autopilot
+PASS template universe
+PASS template review
+PASS template guide
+PASS template studioPage
+PASS template practicePage
+PASS template businessPro
+PASS template decisions
+PASS calculator render projection
+PASS calculator render time
+PASS calculator render universes
+PASS calculator render cost
+PASS calculator render stress
+PASS calculator render allocation
+PASS calculator render loan
+PASS calculator render business
+PASS calculator render ph
+33 rendering smoke checks passed (DOM shim; not a real browser).
+==== tests/signature.test.mjs
+PASS three dated events and cumulative changes
+PASS zero volatility uncertainty matches timeline
+PASS rejects invalid event timing and negative resulting income
+PASS old data with optional preferences, transaction metadata and new lesson progress
+PASS spending watch historical threshold and workspace isolation
+==== tests/studio.test.mjs
+PASS income-tax defaults
+PASS monthly-tax defaults
+PASS take-home defaults
+PASS freelance8 defaults
+PASS mixed8 defaults
+PASS vat-add defaults
+PASS vat-extract defaults
+PASS vat-net defaults
+PASS percentage-tax defaults
+PASS thirteenth defaults
+PASS tax-reserve defaults
+PASS withholding defaults
+PASS discount defaults
+PASS stack-discount defaults
+PASS unit-price defaults
+PASS split-bill defaults
+PASS tip defaults
+PASS fuel defaults
+PASS electricity defaults
+PASS currency defaults
+PASS remittance defaults
+PASS annual-cost defaults
+PASS installment defaults
+PASS work-hours defaults
+PASS savings-rate defaults
+PASS budget-503020 defaults
+PASS sinking defaults
+PASS goal-date defaults
+PASS emergency defaults
+PASS daily-budget defaults
+PASS debt-ratio defaults
+PASS loan-payment defaults
+PASS afford-loan defaults
+PASS inflation-cost defaults
+PASS salary-growth defaults
+PASS retirement-gap defaults
+PASS gross-margin defaults
+PASS markup defaults
+PASS target-margin defaults
+PASS break-even defaults
+PASS profit-target defaults
+PASS net-margin defaults
+PASS runway defaults
+PASS inventory-turn defaults
+PASS reorder defaults
+PASS eoq defaults
+PASS freelance-rate defaults
+PASS cash-cycle defaults
+PASS simple-interest defaults
+PASS apy defaults
+PASS present-value defaults
+PASS future-value defaults
+PASS real-return defaults
+PASS roi defaults
+PASS cagr defaults
+PASS dividend defaults
+PASS average-cost defaults
+PASS fee-impact defaults
+PASS npv defaults
+PASS payback defaults
+PASS weekly-monthly defaults
+PASS fortnight-monthly defaults
+PASS irregular-income defaults
+PASS budget-variance defaults
+PASS expense-share defaults
+PASS housing-ratio defaults
+PASS essential-ratio defaults
+PASS subscription-savings defaults
+PASS cost-per-use defaults
+PASS meal-budget defaults
+PASS price-increase defaults
+PASS coupon-cap defaults
+PASS delivery-total defaults
+PASS bulk-compare defaults
+PASS cashback-net defaults
+PASS commute-month defaults
+PASS vehicle-compare defaults
+PASS electric-device defaults
+PASS replacement-cost defaults
+PASS travel-budget defaults
+PASS loan-interest-total defaults
+PASS flat-loan defaults
+PASS loan-proceeds defaults
+PASS credit-utilization defaults
+PASS interest-only defaults
+PASS balance-transfer defaults
+PASS loan-prepayment defaults
+PASS insurance-deductible defaults
+PASS insurance-gap defaults
+PASS premium-budget defaults
+PASS goal-progress defaults
+PASS weekly-goal defaults
+PASS roundup defaults
+PASS step-savings defaults
+PASS savings-match defaults
+PASS reserve-days defaults
+PASS education-fund defaults
+PASS home-downpayment defaults
+PASS salary-sacrifice defaults
+PASS goal-inflation defaults
+PASS contribution-margin defaults
+PASS operating-profit defaults
+PASS sales-growth defaults
+PASS average-order defaults
+PASS customer-cost defaults
+PASS ad-return defaults
+PASS conversion-rate defaults
+PASS capacity defaults
+PASS stock-cover defaults
+PASS inventory-shrink defaults
+PASS current-ratio defaults
+PASS quick-ratio defaults
+PASS receivable-days defaults
+PASS payable-days defaults
+PASS straight-depreciation defaults
+PASS book-value defaults
+PASS labor-cost defaults
+PASS marketplace-price defaults
+PASS wholesale-price defaults
+PASS invoice-late-fee defaults
+PASS portfolio-weight defaults
+PASS rebalance-target defaults
+PASS weighted-return defaults
+PASS capital-gain defaults
+PASS yield-cost defaults
+PASS bond-current-yield defaults
+PASS bond-price defaults
+PASS drawdown defaults
+PASS recovery-return defaults
+PASS risk-reward defaults
+PASS real-purchasing-power defaults
+PASS doubling-time defaults
+PASS monthly-rate defaults
+PASS annuity-due defaults
+PASS withdrawal-runway defaults
+PASS withdrawal-rate defaults
+PASS capital-target defaults
+PASS expected-value defaults
+PASS salary-real-growth defaults
+PASS rent-escalation defaults
+PASS TRAIN tax boundary 0
+PASS TRAIN tax boundary 250000
+PASS TRAIN tax boundary 400000
+PASS TRAIN tax boundary 800000
+PASS TRAIN tax boundary 2000000
+PASS TRAIN tax boundary 8000000
+PASS TRAIN tax boundary 9000000
+PASS TRAIN tax boundary 600000
+PASS 8% pure self employment
+PASS mixed income no double exemption
+PASS 8% threshold rejected
+PASS VAT extract
+PASS 13th month
+PASS loan zero interest
+PASS fixed rate loan reference
+PASS stacked discount
+PASS break-even rounded up
+PASS zero divisor rejected
+PASS blank input rejected
+PASS fractional periods rejected
+PASS settings backward compatible
+PASS arithmetic precedence
+PASS arithmetic parentheses
+PASS arithmetic percent
+PASS arithmetic division zero
+PASS arithmetic rejects identifiers
+PASS reconciliation both signs and flow neutrality
+PASS negative liability reconciliation
+168 Studio checks passed.
+
+==== Isolated application browser
+PASS 23 routes, stock movements, partial invoice collection, practice answers, decision creation, welcome reveal, arithmetic, reconciliation, tax studio search, favorites and history + custom account picker, tutorial, monthly review, dashboard personalization + recurring rule post, feature search, back, persistent tab nodes, synthetic header swipe and sheet dismissal, no horizontal overflow across tested widths (320–1440px), Digital Twin simulate/save/reopen, Cashflow form + 61 rows, dark mode, screenshots. Isolated browser, storage mocked.
+
+==== Navigation stress regression
+PASS 219 immediate and frame-level checks: 100 rapid tab switches, stable shell, no full-page fades/transforms, no invisible dashboard cards, same-tab reuse, scroll reset, swipe completion/cancellation/vertical locking, interruption by navigation, dialog interruption and no stale overlays.
+PASS responsive checks at 320/390/768/1440px. Isolated Chromium; physical Android GPU/compositor and installed-PWA behavior not tested.
+
+==== Landing browser
+PASS interactive product preview, browser landing gate, manual install instructions, Android/iOS/desktop selection, simulated prompt dismissal and appinstalled, standalone launch dispatch, responsive checks at 320/390/768/1440px. Actual install not tested.
+
+PASS 20 deployment assets present; public text scan found zero em dash characters or encoded equivalents and no explicit AI branding; manifest unchanged.
+Full local URL navigation blocked by Chromium administrator policy. Browser checks use mocked storage and synthetic events. Actual Android GPU performance, installed PWA, offline operation and live update remain unverified.
